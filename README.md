@@ -131,6 +131,11 @@ Each meter:
 | `decimals` | `1` (litres and Wh: `0`) | Decimals of the consumption. |
 | `reading_decimals` | `2` | Decimals of the reading. |
 
+## In a box
+
+Inside a `custom:dash-stack` of [Dash Pop-up](https://github.com/Cataclysm/dash-popup) (1.2.0 or later) the box shows the
+header, so a card and others can share one frame. With `title: false` the box keeps its own name and icon.
+
 ## Theme variable
 
 | Variable | Default | Description |

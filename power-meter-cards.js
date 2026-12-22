@@ -4,7 +4,7 @@
 //  - meter-readings-card:  meter readings with their live rate, and the consumption of the last days
 // One file, no build step, no dependencies.
 (() => {
-  const VERSION = '1.0.1';
+  const VERSION = '1.1.0';
   const POWER = 'power-consumers-card', METER = 'meter-readings-card';
   const REPO = 'https://github.com/Cataclysm/power-meter-cards';
 
@@ -153,6 +153,7 @@ ha-card { display:block; padding:14px 16px; line-height:normal; -webkit-backdrop
 .hdr .t { flex:1 0 auto; max-width:75%; font-size:18px; color:var(--primary-text-color); }
 .hdr .m { flex:0 1 auto; min-width:0; font-size:12px; color:var(--secondary-text-color); text-align:right; }
 .hdr .m.e { color:var(--error-color, #ff6b6b); }
+ha-card.in-box { padding-top:10px; }   /* the header is the box's */
 .warn { font-size:12px; color:var(--warning-color, #ffb74d); margin:-4px 0 8px; }
 `;
 
@@ -205,10 +206,17 @@ ha-card { display:block; padding:14px 16px; line-height:normal; -webkit-backdrop
       morph(root.querySelector('ha-card'), t.content);
     }
 
-    _header(cfg, title, meta, entity) {
-      if (cfg.title === false && !meta) return '';
+    // the header. Inside a box with a header of its own (custom:dash-stack, https://github.com/Cataclysm/dash-popup) the box
+    // shows it: it answers the event with preventDefault(). Without a box nobody answers, and the card draws it itself
+    _header(cfg, title, text, {entity, error} = {}) {
+      const own = cfg.title === false, name = cfg.title ?? title;
+      const boxed = !this.dispatchEvent(new CustomEvent('dash-header', {bubbles: true, composed: true, cancelable: true, detail: {
+        ...(own ? {} : {name, icon: cfg.icon}), text: text ? {text, ...(error ? {color: 'var(--error-color, #ff6b6b)'} : {})} : '',
+        ...(entity ? {tap_action: {action: 'more-info', entity}} : {})}}));
+      this.shadowRoot.querySelector('ha-card').classList.toggle('in-box', boxed);
+      if (boxed || (own && !text)) return '';
       const e = entity ? ` data-e="${esc(entity)}"` : '';
-      return `<div class="hdr">${cfg.title === false ? '<span class="t"></span>' : `<ha-icon icon="${esc(cfg.icon)}"></ha-icon><span class="t"${e}>${esc(cfg.title ?? title)}</span>`}${meta}</div>`;
+      return `<div class="hdr">${own ? '<span class="t"></span>' : `<ha-icon icon="${esc(cfg.icon)}"></ha-icon><span class="t"${e}>${esc(name)}</span>`}<span class="m${error ? ' e' : ''}">${esc(text)}</span></div>`;
     }
     _missing(ids) {
       const gone = [...new Set(ids.filter(id => id && !this._hass.states[id]))];
@@ -371,7 +379,7 @@ ha-card { display:block; padding:14px 16px; line-height:normal; -webkit-backdrop
       });
       while (rows.length < c.rows) rows.push(row('ph', '–', '', 0, null));      // fixed height: the card never jumps
       const text = c.total ? tr(lang, 'ofTotal', {a: W(sum), b: total === null ? '–' : W(total)}) : tr(lang, 'measured', {a: W(sum)});
-      return this._header(c, tr(lang, 'consumers'), `<span class="m">${esc(text)}</span>`, c.total)
+      return this._header(c, tr(lang, 'consumers'), text, {entity: c.total})
         + this._missing([c.total, ...(c.entities || []), ...c.hidden])
         + `<div class="body"${c.color ? ` style="--pc-color:${c.color}"` : ''}>${rows.join('')}${!c.total ? '' : rest === null ? row('ph', '–', '', 0, null) : row('rest', tr(lang, 'rest'), '', rest, c.total)}${c.graph ? this._graph() : ''}</div>`;
     }
@@ -585,9 +593,8 @@ ha-card { display:block; padding:14px 16px; line-height:normal; -webkit-backdrop
 
       // header: how fresh the statistics are. A failed request shows only once the last good data is over 30 minutes old
       const stale = !S.d || Date.now() - S.ok > 18e5;
-      const meta = S.err && stale ? `<span class="m e">${esc(T('statsError', {e: errText(lang, S.err)}))}</span>`
-        : `<span class="m">${esc(S.ok ? T('stats', {t: age(lang, S.ok)}) : S.busy ? T('statsLoading') : '')}</span>`;
-      return this._header(c, T('meters'), meta) + this._missing(this._watch())
+      const error = !!S.err && stale, text = error ? T('statsError', {e: errText(lang, S.err)}) : S.ok ? T('stats', {t: age(lang, S.ok)}) : S.busy ? T('statsLoading') : '';
+      return this._header(c, T('meters'), text, {error}) + this._missing(this._watch())
         + `<div class="${rates ? '' : 'nr'}"><div class="th r1"><span></span><span></span><span class="e">${esc(T('reading'))}</span>${rates ? `<span class="e">${esc(T('now'))}</span>` : ''}</div>${top.join('')}</div>`
         + `<div><div class="th c2"><span></span><span>${esc(T('consumption'))}</span><span>${esc(T('days', {n: c.days}))}</span><span class="e">${esc(T('today'))}</span><span class="e">${esc(T('avg'))}</span></div>${rows.join('')}</div>`;
     }

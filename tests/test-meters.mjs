@@ -74,4 +74,12 @@ const C = cfg => throws(() => document.createElement(TAG).setConfig(cfg));
 ok(/meters/.test(C({})) && /entity/.test(C({meters: [{}]})) && /days/.test(C({...CFG, days: 1})) && /decimals/.test(C({meters: [{entity: 'a.b', decimals: 1.5}]})) && /factor/.test(C({meters: [{entity: 'a.b', factor: '2'}]})), 'config errors say what is wrong');
 const stub = customElements.get(TAG).getStubConfig(hassOf(M));
 ok(stub.meters.map(m => m.entity).join() === 'sensor.el,sensor.gas,sensor.water' && C(stub) === null, 'the card picker offers the meters that are there');
+
+// inside a box that shows headers (custom:dash-stack): the box gets the header, the card draws none
+const box = document.body.appendChild(document.createElement('div'));
+let head = null; box.addEventListener('dash-header', ev => { head = ev.detail; ev.preventDefault(); });
+const inBox = document.createElement(TAG); inBox.setConfig({...CFG, title: false}); box.append(inBox); inBox.hass = hassOf(M); await sleep();
+ok(!('name' in head) && !$(inBox, '.hdr') && !!$(inBox, '.in-box'), 'in a box with the title off: the box keeps its own title', head);
+at(NOW + 40 * 6e4); inBox._render(); await sleep(); inBox._render();
+ok(/error/.test(head.text.color) && head.text.text.length > 5, 'a failed request shows in the box header in the error colour', head); at(NOW);
 done('test-meters');

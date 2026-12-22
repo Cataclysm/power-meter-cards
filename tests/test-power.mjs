@@ -93,4 +93,14 @@ ok(/rows/.test(C({rows: 0})) && /exclude/.test(C({exclude: 'x'})) && /customize/
 ok(C({}) === null, 'no option is required');
 const stub = customElements.get(TAG).getStubConfig(hassOf(P));
 ok(stub.total === 'sensor.house_power' && C(stub) === null, 'the card picker finds the total', stub);
+
+// inside a box that shows headers (custom:dash-stack): the box gets the header, the card draws none
+const box = document.body.appendChild(document.createElement('div'));
+let head = null; box.addEventListener('dash-header', ev => { head = ev.detail; ev.preventDefault(); });
+const inBox = card(TAG, {total: 'sensor.house_power', title: 'Consumers'}, hassOf(P));
+ok(!!$(inBox, '.hdr'), 'without a box: its own header');
+box.append(inBox);
+ok(head?.name === 'Consumers' && head.icon === 'mdi:power-plug-outline' && /W/.test(head.text.text) && head.tap_action.entity === 'sensor.house_power', 'in a box: the box gets title, icon and total', head);
+ok(!$(inBox, '.hdr') && !!$(inBox, 'ha-card.in-box .body'), 'and the card draws no header of its own');
+document.body.append(inBox); ok(!!$(inBox, '.hdr') && !$(inBox, '.in-box'), 'out of the box: its own again');
 done('test-power');

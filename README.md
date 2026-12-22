@@ -109,7 +109,7 @@ meters:
 `entity` is the meter's reading. It needs long-term statistics, which Home Assistant keeps for every sensor with the
 state class `total_increasing` or `total`. "Today" is the reading now minus the reading at midnight, so it is live;
 the other days come from the statistics, which the card reloads every 10 minutes. The average covers the full days
-shown, without today. On narrow cards the average column is left out.
+shown, without today. On cards narrower than 320 px the average column is left out.
 
 | Option | Default | Description |
 | --- | --- | --- |

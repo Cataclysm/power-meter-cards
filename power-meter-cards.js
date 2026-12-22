@@ -1,10 +1,10 @@
-/*! Power and Meter Cards 1.0.0 | MIT License | https://github.com/Cataclysm/power-meter-cards */
+/*! Power and Meter Cards 1.0.1 | MIT License | https://github.com/Cataclysm/power-meter-cards */
 // Two cards for Home Assistant dashboards:
 //  - power-consumers-card: the biggest power consumers right now, what is not measured, and the last 24 hours
 //  - meter-readings-card:  meter readings with their live rate, and the consumption of the last days
 // One file, no build step, no dependencies.
 (() => {
-  const VERSION = '1.0.0';
+  const VERSION = '1.0.1';
   const POWER = 'power-consumers-card', METER = 'meter-readings-card';
   const REPO = 'https://github.com/Cataclysm/power-meter-cards';
 
@@ -502,13 +502,17 @@ ha-card { display:block; padding:14px 16px; line-height:normal; -webkit-backdrop
 .bars b { flex:1; height:100%; display:flex; align-items:flex-end; }   /* full-height column: easy to hover */
 .bars i { width:100%; min-height:2px; border-radius:2px 2px 0 0; }
 .bars b:hover i { opacity:1 !important; filter:brightness(1.25); }
-@container (max-width: 359px) {                                        /* narrow: the average goes, the bars stay readable */
-  .th.c2, .cs { grid-template-columns:20px 72px minmax(0,1fr) 64px; column-gap:8px; }
-  .th.c2 > :first-child, .th.c2 > :last-child, .cs .v.o { display:none; }
-  .th.c2 > :nth-child(2) { grid-column:1 / 3; }
-  .mt, .th { column-gap:8px; }
+@container (max-width: 359px) {                                        /* narrow: tighter columns, so the bars stay readable */
+  .mt, .th, .cs { column-gap:8px; }
   .mt, .th.r1 { grid-template-columns:20px minmax(0,1fr) auto 72px; }
   .nr .mt, .nr .th.r1 { grid-template-columns:20px minmax(0,1fr) auto; }
+  .th.c2, .cs { grid-template-columns:20px 72px minmax(0,1fr) 64px 66px; }
+  .th.c2 > :first-child { display:none; }
+  .th.c2 > :nth-child(2) { grid-column:1 / 3; }
+}
+@container (max-width: 319px) {                                        /* very narrow: the average goes */
+  .th.c2, .cs { grid-template-columns:20px 72px minmax(0,1fr) 64px; }
+  .th.c2 > :last-child, .cs .v.o { display:none; }
 }
 `;
     _normalize(c) {

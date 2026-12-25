@@ -378,7 +378,9 @@ ha-card.in-box { padding-top:10px; }   /* the header is the box's */
         return row('', name, sub, v, id);
       });
       while (rows.length < c.rows) rows.push(row('ph', '–', '', 0, null));      // fixed height: the card never jumps
-      const text = c.total ? tr(lang, 'ofTotal', {a: W(sum), b: total === null ? '–' : W(total)}) : tr(lang, 'measured', {a: W(sum)});
+      // no sensor answers: that is not 0 W
+      const now = [...this._ids(), ...c.hidden].some(id => watts(h.states[id]) !== null) ? W(sum) : '–';
+      const text = c.total ? tr(lang, 'ofTotal', {a: now, b: total === null ? '–' : W(total)}) : tr(lang, 'measured', {a: now});
       return this._header(c, tr(lang, 'consumers'), text, {entity: c.total})
         + this._missing([c.total, ...(c.entities || []), ...c.hidden])
         + `<div class="body"${c.color ? ` style="--pc-color:${c.color}"` : ''}>${rows.join('')}${!c.total ? '' : rest === null ? row('ph', '–', '', 0, null) : row('rest', tr(lang, 'rest'), '', rest, c.total)}${c.graph ? this._graph() : ''}</div>`;
@@ -491,6 +493,7 @@ ha-card.in-box { padding-top:10px; }   /* the header is the box's */
 .mt { padding:5px 0; }
 .mt ha-icon, .cs ha-icon { --mdc-icon-size:18px; justify-self:center; }
 .n { font-size:14px; color:var(--primary-text-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mt[data-e]:hover, .cs[data-e]:hover { background:color-mix(in srgb, var(--primary-text-color, #fff) 4%, transparent); }
 .mt .nn { min-width:0; }
 .mt .a { font-size:11px; color:var(--secondary-text-color); }
 .mt .r { font-size:13px; color:var(--secondary-text-color); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }

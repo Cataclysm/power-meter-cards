@@ -21,6 +21,7 @@ Two cards for Home Assistant dashboards, in one file:
 - A sensor that does not answer is shown as a dash, never as 0 W.
 - Follows your theme, number format and Home Assistant's time zone.
 - English and German texts built in, other languages use English.
+- Visual editor for every option, in English and German.
 - One JavaScript file, no build step, no dependencies.
 
 <!-- ha-marketplace:exclude-start -->

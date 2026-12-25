@@ -1,12 +1,12 @@
 {
   "name": "power-meter-cards",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Two Home Assistant dashboard cards: the biggest power consumers right now, and meter readings with daily consumption",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node tests/test-power.mjs && node tests/test-meters.mjs && node tests/test-design.mjs"
+    "test": "node tests/test-power.mjs && node tests/test-meters.mjs && node tests/test-editor.mjs && node tests/test-design.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.0.0"

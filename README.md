@@ -20,6 +20,7 @@ Two cards for Home Assistant dashboards, in one file:
 - Click a row to open the entity's details, hover the curve or a bar for its value.
 - Follows your theme, number format and Home Assistant's time zone.
 - English and German texts built in, other languages use English.
+- Visual editor for every option, in English and German.
 - One JavaScript file, no build step, no dependencies.
 
 <!-- ha-marketplace:exclude-start -->

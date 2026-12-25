@@ -18,6 +18,7 @@ Two cards for Home Assistant dashboards, in one file:
 
 - No Energy dashboard setup needed: the cards read your sensors, their history and their long-term statistics.
 - Click a row to open the entity's details, hover the curve or a bar for its value.
+- A sensor that does not answer is shown as a dash, never as 0 W.
 - Follows your theme, number format and Home Assistant's time zone.
 - English and German texts built in, other languages use English.
 - Visual editor for every option, in English and German.
@@ -151,6 +152,9 @@ npm test
 ```
 
 The tests run the cards in [jsdom](https://github.com/jsdom/jsdom) with a fake Home Assistant and a fixed date.
+
+`tests/test-design.mjs` checks the design rules these cards share with the other Cataclysm cards: one type scale, colours from
+the theme with a default, clickable things that light up under the pointer, nothing nudged into place by pixels.
 
 ## Licence
 
